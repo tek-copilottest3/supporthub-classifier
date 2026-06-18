@@ -37,15 +37,71 @@ def classify_ticket(ticket_text: str) -> dict:
         >>> result["category"]
         'account'
     """
-    # TODO: Implement this function using LiteLLM
-    # Hints:
-    # - Use litellm.completion() with model="gpt-4o"
-    # - Craft a system prompt that explains the 4 categories
-    # - Parse the LLM response to extract category, confidence, reasoning
-    # - Handle API errors gracefully (return fallback category="general" with confidence=0.0)
-    # - Set temperature=0.1 for more deterministic classification
+    import json
+    
+    system_prompt = """You are a support ticket classifier. Classify tickets into exactly one of these categories:
 
-    pass
+- billing: Payment, invoice, subscription, refund, pricing, or billing-related issues
+- technical: Bug reports, feature requests, integration issues, performance problems, API errors, or technical difficulties
+- account: Login, password reset, account settings, profile changes, authentication, or account access issues
+- general: Greetings, feedback, unclear requests, or anything that doesn't fit the above categories
+
+Respond ONLY with valid JSON in this exact format:
+{
+    "category": "one of [billing, technical, account, general]",
+    "confidence": 0.95,
+    "reasoning": "Brief explanation of why this category was chosen"
+}
+
+The confidence should be a float between 0.0 and 1.0."""
+
+    try:
+        response = litellm.completion(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Classify this support ticket:\n\n{ticket_text}"}
+            ],
+            temperature=0.1,
+            response_format={"type": "json_object"}
+        )
+        
+
+
+
+
+        
+        # Parse the JSON response
+        result = json.loads(response.choices[0].message.content)
+        
+        # Validate the response structure
+        category = result.get("category", "general")
+        confidence = float(result.get("confidence", 0.0))
+        reasoning = result.get("reasoning", "No reasoning provided")
+        
+        # Validate category is one of the expected values
+        valid_categories = ["billing", "technical", "account", "general"]
+        if category not in valid_categories:
+            category = "general"
+            confidence = 0.0
+            reasoning = "Invalid category returned, defaulting to general"
+        
+        # Ensure confidence is in valid range
+        confidence = max(0.0, min(1.0, confidence))
+        
+        return {
+            "category": category,
+            "confidence": confidence,
+            "reasoning": reasoning
+        }
+        
+    except Exception as e:
+        # Handle API errors gracefully with fallback
+        return {
+            "category": "general",
+            "confidence": 0.0,
+            "reasoning": f"Error during classification: {str(e)}"
+        }
 
 
 # Example usage (for local testing)
