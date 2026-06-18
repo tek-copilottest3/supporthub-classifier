@@ -1,0 +1,23 @@
+name: Pre-PR Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+
+    steps:
+      # TODO: Students will complete this workflow with the following steps:
+      # 1. Checkout code
+      # 2. Setup Python 3.11
+      # 3. Install dependencies from requirements.txt
+      # 4. Run linting (scripts/lint.sh)
+      # 5. Run unit tests with coverage (pytest --cov)
+      # 6. Run eval gate (scripts/run_eval.sh) with OPENAI_API_KEY
+      # 7. (Optional) Run security scan
+      # 8. Generate PR description and add comment
+
+      - name: Placeholder
+        run: echo "Pipeline steps to be implemented by students"
